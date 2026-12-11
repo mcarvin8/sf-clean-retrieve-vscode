@@ -3,9 +3,24 @@ import { retrieveArgs } from './core/args.js';
 import { describe } from './core/result.js';
 import { runSf } from './core/sf.js';
 
-let output: vscode.OutputChannel;
+const CONFIRM = 'Retrieve and Clean';
 
-export function activate(context: vscode.ExtensionContext): void {
+/** Asks before removing anything; true to go ahead. */
+type Confirm = (message: string, detail: string) => Thenable<boolean>;
+
+const askUser: Confirm = (message, detail) =>
+  vscode.window.showWarningMessage(message, { modal: true, detail }, CONFIRM).then((choice) => choice === CONFIRM);
+
+let output: vscode.OutputChannel;
+let confirm: Confirm = askUser;
+
+/**
+ * Returned from activate() as the extension's exports. Integration tests use it to answer the confirmation,
+ * because VS Code refuses modal dialogs in its test host.
+ */
+export type TestApi = { setConfirm(fn: Confirm | undefined): void };
+
+export function activate(context: vscode.ExtensionContext): TestApi {
   output = vscode.window.createOutputChannel('SF Clean Retrieve');
   context.subscriptions.push(
     output,
@@ -16,6 +31,11 @@ export function activate(context: vscode.ExtensionContext): void {
       cleanRetrieve(uri, uris, true),
     ),
   );
+  return {
+    setConfirm: (fn) => {
+      confirm = fn ?? askUser;
+    },
+  };
 }
 
 async function cleanRetrieve(uri: vscode.Uri | undefined, uris: vscode.Uri[] | undefined, deleteMissing: boolean) {
@@ -48,12 +68,11 @@ async function cleanRetrieve(uri: vscode.Uri | undefined, uris: vscode.Uri[] | u
   // 2. Confirm before deleting anything. With nothing stale, it's an ordinary retrieve.
   if (preview.changes > 0) {
     output.show(true);
-    const choice = await vscode.window.showWarningMessage(
+    const go = await confirm(
       `Retrieve, then remove ${preview.changes} stale item(s) the org no longer has?`,
-      { modal: true, detail: 'The list is in the "SF Clean Retrieve" output panel. Deleted files show up in git.' },
-      'Retrieve and Clean',
+      'The list is in the "SF Clean Retrieve" output panel. Deleted files show up in git.',
     );
-    if (choice !== 'Retrieve and Clean') {
+    if (!go) {
       output.appendLine('Cancelled: nothing was changed.');
       return;
     }
