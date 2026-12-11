@@ -26,6 +26,11 @@
   "categories": [
     "Other"
   ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1E3A5F",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },
