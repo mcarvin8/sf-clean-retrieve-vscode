@@ -101,15 +101,15 @@
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@types/node": "22.20.8",
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/node": "26.6.11",
     "@types/vscode": "1.100.0",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/vsce": "4.1.1",
     "husky": "9.1.7",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.7.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
