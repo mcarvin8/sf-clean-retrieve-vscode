@@ -2,7 +2,7 @@
   "name": "sf-clean-retrieve-vscode",
   "displayName": "SF Clean Retrieve",
   "description": "Right-click a folder or package.xml to retrieve Salesforce metadata without leaving stale files behind. Runs the sf-clean-retrieve CLI plugin with a dry-run preview first.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "mcarvin8",
   "license": "MIT",
   "author": "Matt Carvin",
