@@ -1,0 +1,113 @@
+{
+  "name": "sf-clean-retrieve-vscode",
+  "displayName": "SF Clean Retrieve",
+  "description": "Right-click a folder or package.xml to retrieve Salesforce metadata without leaving stale files behind. Runs the sf-clean-retrieve CLI plugin with a dry-run preview first.",
+  "version": "0.0.1",
+  "publisher": "mcarvin8",
+  "license": "MIT",
+  "author": "Matt Carvin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcarvin8/sf-clean-retrieve-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mcarvin8/sf-clean-retrieve-vscode/issues"
+  },
+  "homepage": "https://github.com/mcarvin8/sf-clean-retrieve-vscode#readme",
+  "keywords": [
+    "salesforce",
+    "sfdx",
+    "sf",
+    "retrieve",
+    "experience-bundle",
+    "lwc",
+    "metadata"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "workspaceContains:sfdx-project.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sfCleanRetrieve.retrieve",
+        "title": "SF: Clean Retrieve"
+      },
+      {
+        "command": "sfCleanRetrieve.retrieveDeleteMissing",
+        "title": "SF: Clean Retrieve (also delete components missing from org)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "sfCleanRetrieve.retrieve",
+          "when": "explorerResourceIsFolder || resourceFilename == package.xml",
+          "group": "sfdx@1"
+        },
+        {
+          "command": "sfCleanRetrieve.retrieveDeleteMissing",
+          "when": "explorerResourceIsFolder || resourceFilename == package.xml",
+          "group": "sfdx@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sfCleanRetrieve.retrieve",
+          "when": "false"
+        },
+        {
+          "command": "sfCleanRetrieve.retrieveDeleteMissing",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SF Clean Retrieve",
+      "properties": {
+        "sfCleanRetrieve.targetOrg": {
+          "type": "string",
+          "default": "",
+          "description": "Org alias or username to retrieve from. Empty uses the project's default org (sf config target-org)."
+        },
+        "sfCleanRetrieve.wait": {
+          "type": "number",
+          "default": 33,
+          "minimum": 1,
+          "description": "Minutes to wait for each retrieve."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "lint": "biome check .",
+    "format": "biome format --write src test",
+    "test": "vitest run --coverage",
+    "package": "vsce package",
+    "prepare": "husky",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.100.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vscode/vsce": "4.1.1",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.2",
+    "ovsx": "1.5.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "type": "commonjs"
+}

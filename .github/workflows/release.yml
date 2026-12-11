@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Release Please
+        id: release
+        uses: googleapis/release-please-action@v5
+
+  release:
+    name: Publish
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Package
+        run: npx vsce package --out sf-clean-retrieve-vscode.vsix
+
+      # Needs a VS Code Marketplace personal access token for the mcarvin8 publisher.
+      - name: Publish to the VS Code Marketplace
+        run: npx vsce publish --packagePath sf-clean-retrieve-vscode.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+      # Needs an Open VSX access token (open-vsx.org), for VS Code forks and other editors.
+      - name: Publish to Open VSX
+        run: npx ovsx publish sf-clean-retrieve-vscode.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      - name: Attach the package to the GitHub release
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" sf-clean-retrieve-vscode.vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
