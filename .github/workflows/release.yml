@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
 
 jobs:
   release-please:
@@ -42,11 +43,10 @@ jobs:
       - name: Package
         run: npx vsce package --out sf-clean-retrieve-vscode.vsix
 
-      # Needs a VS Code Marketplace personal access token for the mcarvin8 publisher.
+      # Trusted publishing (OIDC): no token. Needs a trusted publishing policy on the mcarvin8 Marketplace
+      # publisher for this repository and this workflow file (release.yml), with no environment.
       - name: Publish to the VS Code Marketplace
-        run: npx vsce publish --packagePath sf-clean-retrieve-vscode.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx vsce publish --oidc --packagePath sf-clean-retrieve-vscode.vsix
 
       # Needs an Open VSX access token (open-vsx.org), for VS Code forks and other editors.
       - name: Publish to Open VSX
