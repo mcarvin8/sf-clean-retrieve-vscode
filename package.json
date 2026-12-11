@@ -105,7 +105,6 @@
     "@vscode/vsce": "4.1.1",
     "husky": "9.1.7",
     "lint-staged": "17.6.2",
-    "ovsx": "1.5.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },

@@ -48,12 +48,6 @@ jobs:
       - name: Publish to the VS Code Marketplace
         run: npx vsce publish --oidc --packagePath sf-clean-retrieve-vscode.vsix
 
-      # Needs an Open VSX access token (open-vsx.org), for VS Code forks and other editors.
-      - name: Publish to Open VSX
-        run: npx ovsx publish sf-clean-retrieve-vscode.vsix
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-
       - name: Attach the package to the GitHub release
         run: gh release upload "${{ needs.release-please.outputs.tag_name }}" sf-clean-retrieve-vscode.vsix
         env:
