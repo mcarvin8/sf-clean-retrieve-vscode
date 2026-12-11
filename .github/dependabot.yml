@@ -10,6 +10,10 @@ updates:
       prefix: "build(npm)"
     allow:
       - dependency-type: "direct"
+    # @types/vscode must match engines.vscode (the oldest VS Code supported), or vsce package fails.
+    # Raise both together by hand when dropping support for older VS Code versions.
+    ignore:
+      - dependency-name: "@types/vscode"
     groups:
       npm:
         patterns:
