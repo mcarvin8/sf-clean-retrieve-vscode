@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/mcarvin8/sf-clean-retrieve-vscode/compare/v0.2.1...v0.2.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* offer Clean Retrieve when right-clicking inside an open file or its tab ([#10](https://github.com/mcarvin8/sf-clean-retrieve-vscode/issues/10)) ([7214b30](https://github.com/mcarvin8/sf-clean-retrieve-vscode/commit/7214b30c2954cc4f1c67766de69f7047564567a2))
+
 ## [0.2.1](https://github.com/mcarvin8/sf-clean-retrieve-vscode/compare/v0.2.0...v0.2.1) (2026-12-18)
 
 
