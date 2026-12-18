@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://raw.githubusercontent.com/mcarvin8/sf-clean-retrieve-vscode/refs/heads/main/LICENSE.md)
 [![codecov](https://codecov.io/gh/mcarvin8/sf-clean-retrieve-vscode/graph/badge.svg)](https://codecov.io/gh/mcarvin8/sf-clean-retrieve-vscode)
 
-Right-click a folder or a `package.xml` and retrieve Salesforce metadata without leaving stale files behind.
+Right-click a folder, a file or a manifest and retrieve Salesforce metadata without leaving stale files behind.
 
 A normal retrieve writes what the org returns but keeps local files the org no longer has: renamed Experience Builder pages, removed LWC modules, deleted static resource files. This extension runs [`sf clean retrieve`](https://github.com/mcarvin8/sf-clean-retrieve), which retrieves and then removes those leftovers, and shows you what it will remove before it does.
 
@@ -36,7 +36,8 @@ Search for **SF Clean Retrieve** in the Extensions view, or install the `.vsix` 
 In the Explorer, right-click:
 
 - **a folder** (for example `force-app/main/default/experiences/Customer_Portal1`, or the whole `lwc` folder). Select several folders to retrieve them together.
-- **a `package.xml`** to retrieve the components it lists.
+- **a file** (for example `force-app/main/default/classes/MyClass.cls`) to retrieve its component. Folders and files can be selected together.
+- **a manifest** (`package.xml`, or any `.xml` whose root is `<Package>`, such as `manifest/release-42.xml`) to retrieve the components it lists. `destructiveChanges*.xml` files are treated as source, not manifests.
 
 Then choose:
 

@@ -1,6 +1,6 @@
 # sf-clean-retrieve-vscode
 
-VS Code extension that adds "SF: Clean Retrieve" to the explorer's right-click menu on folders and `package.xml` files. It runs the `sf clean retrieve` CLI plugin (github.com/mcarvin8/sf-clean-retrieve): a `--dry-run` first, a confirmation when anything would be removed, then the real run.
+VS Code extension that adds "SF: Clean Retrieve" to the explorer's right-click menu on folders, files and manifests (any `.xml` with a `<Package>` root). It runs the `sf clean retrieve` CLI plugin (github.com/mcarvin8/sf-clean-retrieve): a `--dry-run` first, a confirmation when anything would be removed, then the real run.
 
 - Logic in `src/core` (arguments, running `sf`, reading its `--json` output), unit-tested without VS Code. `src/extension.ts` is only VS Code glue: menus, progress, the confirmation dialog, the output panel.
 - Keep the retrieve and cleanup logic in the CLI plugin. This extension only builds arguments and shows results; don't reimplement plugin behavior here.

@@ -43,7 +43,9 @@ async function cleanRetrieve(uri: vscode.Uri | undefined, uris: vscode.Uri[] | u
   const selected = uris?.length ? uris : uri ? [uri] : [];
   const folder = selected[0] && vscode.workspace.getWorkspaceFolder(selected[0]);
   if (!folder) {
-    vscode.window.showErrorMessage('SF Clean Retrieve: select a folder or package.xml in an open Salesforce project.');
+    vscode.window.showErrorMessage(
+      'SF Clean Retrieve: select a folder, file or package.xml in an open Salesforce project.',
+    );
     return;
   }
   const settings = vscode.workspace.getConfiguration('sfCleanRetrieve');
