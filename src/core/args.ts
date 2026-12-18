@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
 export type RetrieveOptions = {
@@ -9,17 +10,27 @@ export type RetrieveOptions = {
   wait?: number;
 };
 
-/** Whether a selected path is a manifest rather than a source folder. */
+/**
+ * Whether a selected path is a manifest rather than source: an .xml file, other than a -meta.xml or a
+ * destructiveChanges manifest, whose root element is <Package>. Any name works (package-full.xml,
+ * manifest/sales.xml); a folder or an unreadable file is source.
+ */
 export function isManifest(path: string): boolean {
-  return basename(path).toLowerCase() === 'package.xml';
+  const name = basename(path).toLowerCase();
+  if (!name.endsWith('.xml') || name.endsWith('-meta.xml') || name.startsWith('destructivechanges')) return false;
+  try {
+    return /^(?:\s|<\?[^>]*\?>|<!--[\s\S]*?-->)*<Package[\s>]/.test(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    return false;
+  }
 }
 
 /**
- * `sf clean retrieve` arguments for the explorer selection. A manifest wins over folders (the plugin takes one
- * manifest); otherwise every selected folder becomes a --source-dir.
+ * `sf clean retrieve` arguments for the explorer selection. A manifest wins over source (the plugin takes one
+ * manifest); otherwise every selected folder or file becomes a --source-dir.
  */
 export function retrieveArgs(paths: string[], options: RetrieveOptions): string[] {
-  if (!paths.length) throw new Error('Select a folder or a package.xml to retrieve.');
+  if (!paths.length) throw new Error('Select a folder, a file or a package.xml to retrieve.');
   const args = ['clean', 'retrieve', '--json'];
   const manifest = paths.find(isManifest);
   if (manifest) args.push('--manifest', manifest);

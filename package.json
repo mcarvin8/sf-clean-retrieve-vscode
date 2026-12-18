@@ -1,7 +1,7 @@
 {
   "name": "sf-clean-retrieve-vscode",
   "displayName": "SF Clean Retrieve",
-  "description": "Right-click a folder or package.xml to retrieve Salesforce metadata without leaving stale files behind. Runs the sf-clean-retrieve CLI plugin with a dry-run preview first.",
+  "description": "Right-click a folder, file or manifest to retrieve Salesforce metadata without leaving stale files behind. Runs the sf-clean-retrieve CLI plugin with a dry-run preview first.",
   "version": "0.2.0",
   "publisher": "mcarvin8",
   "license": "MIT",
@@ -53,12 +53,12 @@
       "explorer/context": [
         {
           "command": "sfCleanRetrieve.retrieve",
-          "when": "explorerResourceIsFolder || resourceFilename == package.xml",
+          "when": "resourceScheme == file",
           "group": "sfdx@1"
         },
         {
           "command": "sfCleanRetrieve.retrieveDeleteMissing",
-          "when": "explorerResourceIsFolder || resourceFilename == package.xml",
+          "when": "resourceScheme == file",
           "group": "sfdx@2"
         }
       ],

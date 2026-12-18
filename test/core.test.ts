@@ -1,3 +1,5 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isManifest, retrieveArgs } from '../src/core/args.js';
@@ -22,12 +24,26 @@ const result = (overrides: Partial<CleanRetrieveResult> = {}): CleanRetrieveResu
 
 describe('retrieve arguments', () => {
   const lwc = join('force-app', 'main', 'default', 'lwc');
-  const manifest = join('manifest', 'package.xml');
+  const pkg = '<Package xmlns="http://soap.sforce.com/2006/04/metadata"><version>62.0</version></Package>';
+  const dir = mkdtempSync(join(tmpdir(), 'clean-retrieve-'));
+  const write = (name: string, text: string) => {
+    const path = join(dir, name);
+    writeFileSync(path, text);
+    return path;
+  };
+  const manifest = write('package.xml', pkg);
 
-  it('recognizes a manifest by name, in any case', () => {
+  it('recognizes a manifest by its <Package> root, whatever its name', () => {
     expect(isManifest(manifest)).toBe(true);
-    expect(isManifest(join('manifest', 'Package.XML'))).toBe(true);
-    expect(isManifest(join('manifest', 'destructiveChanges.xml'))).toBe(false);
+    expect(
+      isManifest(write('Sales-Release.XML', `\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<!-- r1 -->\n${pkg}`)),
+    ).toBe(true);
+    expect(isManifest(write('destructiveChanges.xml', pkg))).toBe(false);
+    expect(isManifest(write('Account.object-meta.xml', pkg))).toBe(false);
+    expect(isManifest(write('layout.xml', '<?xml version="1.0"?><Layout><PackageName/></Layout>'))).toBe(false);
+    expect(isManifest(write('Hello.cls', pkg))).toBe(false);
+    expect(isManifest(join(dir, 'missing.xml'))).toBe(false);
+    expect(isManifest(dir)).toBe(false);
   });
 
   it('passes each selected folder as a source directory', () => {
