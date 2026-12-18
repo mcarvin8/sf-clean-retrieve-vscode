@@ -33,7 +33,7 @@ Search for **SF Clean Retrieve** in the Extensions view, or install the `.vsix` 
 
 ## Usage
 
-In the Explorer, right-click:
+In the Explorer, right-click (or right-click inside an open file, or on its editor tab):
 
 - **a folder** (for example `force-app/main/default/experiences/Customer_Portal1`, or the whole `lwc` folder). Select several folders to retrieve them together.
 - **a file** (for example `force-app/main/default/classes/MyClass.cls`) to retrieve its component. Folders and files can be selected together.

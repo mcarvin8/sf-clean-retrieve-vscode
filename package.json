@@ -62,6 +62,30 @@
           "group": "sfdx@2"
         }
       ],
+      "editor/context": [
+        {
+          "command": "sfCleanRetrieve.retrieve",
+          "when": "resourceScheme == file",
+          "group": "sfdx@1"
+        },
+        {
+          "command": "sfCleanRetrieve.retrieveDeleteMissing",
+          "when": "resourceScheme == file",
+          "group": "sfdx@2"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "sfCleanRetrieve.retrieve",
+          "when": "resourceScheme == file",
+          "group": "sfdx@1"
+        },
+        {
+          "command": "sfCleanRetrieve.retrieveDeleteMissing",
+          "when": "resourceScheme == file",
+          "group": "sfdx@2"
+        }
+      ],
       "commandPalette": [
         {
           "command": "sfCleanRetrieve.retrieve",
