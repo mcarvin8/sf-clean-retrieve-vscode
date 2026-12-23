@@ -1,14 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import type { CleanRetrieveOptions } from 'sf-clean-retrieve' with { 'resolution-mode': 'import' };
 
-export type RetrieveOptions = {
-  deleteMissing: boolean;
-  dryRun: boolean;
-  /** Org alias or username; empty uses the project's default org. */
-  targetOrg?: string;
-  /** Minutes to wait for each retrieve. */
-  wait?: number;
-};
+/** The parts of sf-clean-retrieve's options that come from the selection and the command chosen. */
+export type RunOptions = Pick<CleanRetrieveOptions, 'manifest' | 'sourceDirs' | 'deleteMissing' | 'dryRun' | 'wait'>;
 
 /**
  * Whether a selected path is a manifest rather than source: an .xml file, other than a -meta.xml or a
@@ -26,18 +21,25 @@ export function isManifest(path: string): boolean {
 }
 
 /**
- * `sf clean retrieve` arguments for the explorer selection. A manifest wins over source (the plugin takes one
- * manifest); otherwise every selected folder or file becomes a --source-dir.
+ * cleanRetrieve options for the explorer selection. A manifest wins over source (the plugin takes one manifest);
+ * otherwise every selected folder or file is a source directory.
  */
-export function retrieveArgs(paths: string[], options: RetrieveOptions): string[] {
+export function retrieveOptions(
+  paths: string[],
+  options: { deleteMissing: boolean; dryRun: boolean; wait?: number },
+): RunOptions {
   if (!paths.length) throw new Error('Select a folder, a file or a package.xml to retrieve.');
-  const args = ['clean', 'retrieve', '--json'];
   const manifest = paths.find(isManifest);
-  if (manifest) args.push('--manifest', manifest);
-  else for (const p of paths) args.push('--source-dir', p);
-  if (options.targetOrg?.trim()) args.push('--target-org', options.targetOrg.trim());
-  if (options.wait) args.push('--wait', String(options.wait));
-  if (options.deleteMissing) args.push('--delete-missing');
-  if (options.dryRun) args.push('--dry-run');
-  return args;
+  return {
+    ...(manifest ? { manifest } : { sourceDirs: paths }),
+    deleteMissing: options.deleteMissing,
+    dryRun: options.dryRun,
+    ...(options.wait ? { wait: options.wait } : {}),
+  };
+}
+
+/** The org to retrieve from: the setting if it's set, else the project's target-org. */
+export function chooseOrg(setting: string | undefined, projectDefault: unknown): string | undefined {
+  if (setting?.trim()) return setting.trim();
+  return typeof projectDefault === 'string' && projectDefault.trim() ? projectDefault.trim() : undefined;
 }

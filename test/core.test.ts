@@ -1,23 +1,18 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isManifest, retrieveArgs } from '../src/core/args.js';
-import { type CleanRetrieveResult, describe as describeResult, parseSfOutput } from '../src/core/result.js';
-
-const exec = vi.fn();
-const execFile = vi.fn();
-vi.mock('node:child_process', () => ({
-  exec: (...a: unknown[]) => exec(...a),
-  execFile: (...a: unknown[]) => execFile(...a),
-}));
-const { quoteForCmd, runSf, windowsCommand } = await import('../src/core/sf.js');
+import { describe, expect, it } from 'vitest';
+import { chooseOrg, isManifest, retrieveOptions } from '../src/core/args.js';
+import { type CleanRetrieveResult, describe as describeResult, errorMessage } from '../src/core/result.js';
 
 const result = (overrides: Partial<CleanRetrieveResult> = {}): CleanRetrieveResult => ({
   status: 'Succeeded',
   dryRun: true,
   retrieved: 0,
   removed: [],
+  deletedComponents: [],
+  keptComponents: [],
+  uncheckedTypes: [],
   warnings: [],
   ...overrides,
 });
@@ -46,88 +41,45 @@ describe('retrieve arguments', () => {
     expect(isManifest(dir)).toBe(false);
   });
 
-  it('passes each selected folder as a source directory', () => {
-    expect(retrieveArgs([lwc, 'aura'], { deleteMissing: false, dryRun: false })).toEqual([
-      'clean',
-      'retrieve',
-      '--json',
-      '--source-dir',
-      lwc,
-      '--source-dir',
-      'aura',
-    ]);
+  it('passes each selected folder or file as a source directory', () => {
+    expect(retrieveOptions([lwc, 'aura'], { deleteMissing: false, dryRun: false })).toEqual({
+      sourceDirs: [lwc, 'aura'],
+      deleteMissing: false,
+      dryRun: false,
+    });
   });
 
-  it('prefers a manifest, and adds the org, wait, delete-missing and dry-run flags', () => {
-    expect(retrieveArgs([lwc, manifest], { deleteMissing: true, dryRun: true, targetOrg: ' dev ', wait: 10 })).toEqual([
-      'clean',
-      'retrieve',
-      '--json',
-      '--manifest',
+  it('prefers a manifest, and passes wait, deleteMissing and dryRun', () => {
+    expect(retrieveOptions([lwc, manifest], { deleteMissing: true, dryRun: true, wait: 10 })).toEqual({
       manifest,
-      '--target-org',
-      'dev',
-      '--wait',
-      '10',
-      '--delete-missing',
-      '--dry-run',
-    ]);
-    expect(retrieveArgs([lwc], { deleteMissing: false, dryRun: false, targetOrg: '  ' })).not.toContain('--target-org');
+      deleteMissing: true,
+      dryRun: true,
+      wait: 10,
+    });
   });
 
   it('needs a selection', () => {
-    expect(() => retrieveArgs([], { deleteMissing: false, dryRun: true })).toThrow('Select a folder');
+    expect(() => retrieveOptions([], { deleteMissing: false, dryRun: true })).toThrow('Select a folder');
   });
 });
 
-describe('sf output', () => {
-  it('returns the result of a successful run, even after a warning line', () => {
-    const json = JSON.stringify({ status: 0, result: result({ retrieved: 2 }) });
-    expect(parseSfOutput(`Warning: update available\n${json}`)).toEqual({ ok: true, result: result({ retrieved: 2 }) });
+describe('choosing the org', () => {
+  it("uses the setting, else the project's target-org", () => {
+    expect(chooseOrg(' dev ', 'other')).toBe('dev');
+    expect(chooseOrg('  ', ' qa ')).toBe('qa');
+    expect(chooseOrg(undefined, undefined)).toBeUndefined();
+    expect(chooseOrg(undefined, ' ')).toBeUndefined();
+    expect(chooseOrg(undefined, 42)).toBeUndefined();
   });
+});
 
-  it("explains a failure with sf's message", () => {
-    expect(
-      parseSfOutput(JSON.stringify({ status: 1, message: 'No authorization information found for dev.' })),
-    ).toEqual({
-      ok: false,
-      message: 'No authorization information found for dev.',
-    });
-    expect(parseSfOutput(JSON.stringify({ status: 1 }))).toEqual({ ok: false, message: 'sf clean retrieve failed.' });
-  });
-
-  it('reads stderr when sf printed no JSON', () => {
-    const missing =
-      ' »   Warning: @salesforce/cli update available.\n »   Warning: clean retrieve is not a sf command.\n';
-    expect(parseSfOutput('', missing)).toEqual({
-      ok: false,
-      message: expect.stringContaining('plugin is not installed'),
-    });
-    expect(parseSfOutput('', 'sf: command not found')).toEqual({
-      ok: false,
-      message: expect.stringContaining('Install the Salesforce CLI'),
-    });
-    expect(parseSfOutput('', ' »   Warning: x\n »   Error: Something broke.\n')).toEqual({
-      ok: false,
-      message: 'Something broke.',
-    });
-    expect(parseSfOutput('', ' »   Warning: only a warning\n')).toEqual({
-      ok: false,
-      message: expect.stringContaining('Install the Salesforce CLI'),
-    });
-  });
-
-  it('tells the user to install the plugin or the CLI', () => {
-    const notFound = parseSfOutput(JSON.stringify({ status: 127, name: 'CommandNotFoundError', message: 'x' }));
-    const byMessage = parseSfOutput(JSON.stringify({ status: 2, message: 'Command clean:retrieve not found.' }));
-    for (const outcome of [notFound, byMessage]) {
-      expect(outcome).toEqual({ ok: false, message: expect.stringContaining('sf plugins install sf-clean-retrieve') });
-    }
-    expect(parseSfOutput("'sf' is not recognized as an internal or external command")).toEqual({
-      ok: false,
-      message: expect.stringContaining('Install the Salesforce CLI'),
-    });
-    expect(parseSfOutput('')).toMatchObject({ ok: false });
+describe('errors', () => {
+  it("shows the error's message", () => {
+    expect(errorMessage(new Error('No authorization information found for dev.'))).toBe(
+      'No authorization information found for dev.',
+    );
+    expect(errorMessage('Retrieve Failed; nothing was removed.')).toBe('Retrieve Failed; nothing was removed.');
+    expect(errorMessage(new Error(' '))).toBe('Clean retrieve failed.');
   });
 });
 
@@ -155,43 +107,5 @@ describe('describing a run', () => {
   it('reports a real run in the past tense, and nothing when nothing is stale', () => {
     expect(describeResult(result({ dryRun: false, removed: ['x'] })).lines).toEqual(['Did remove stale file: x']);
     expect(describeResult(result())).toEqual({ changes: 0, lines: [] });
-  });
-});
-
-describe('running sf', () => {
-  beforeEach(() => {
-    const reply = (...args: unknown[]): void => {
-      const callback = args.at(-1) as (e: unknown, out: string, err: string) => void;
-      callback(null, JSON.stringify({ status: 0, result: result() }), '');
-    };
-    exec.mockImplementation(reply);
-    execFile.mockImplementation(reply);
-  });
-
-  it('quotes every argument for cmd.exe on Windows', async () => {
-    expect(quoteForCmd('C:\\My Project\\a"b')).toBe('"C:\\My Project\\a""b"');
-    expect(windowsCommand(['clean', 'retrieve'])).toBe('sf "clean" "retrieve"');
-    await expect(runSf(['clean', 'retrieve'], 'C:\\proj', 'win32')).resolves.toMatchObject({ ok: true });
-    expect(exec).toHaveBeenCalledWith(
-      'sf "clean" "retrieve"',
-      expect.objectContaining({ cwd: 'C:\\proj' }),
-      expect.any(Function),
-    );
-  });
-
-  it('runs sf directly elsewhere, without a shell', async () => {
-    await expect(runSf(['clean', 'retrieve'], '/proj', 'linux')).resolves.toMatchObject({ ok: true });
-    expect(execFile).toHaveBeenCalledWith(
-      'sf',
-      ['clean', 'retrieve'],
-      expect.objectContaining({ cwd: '/proj' }),
-      expect.any(Function),
-    );
-    expect(exec).not.toHaveBeenCalled();
-  });
-
-  it('uses the current platform by default', async () => {
-    await runSf(['clean'], '.');
-    expect(process.platform === 'win32' ? exec : execFile).toHaveBeenCalled();
   });
 });

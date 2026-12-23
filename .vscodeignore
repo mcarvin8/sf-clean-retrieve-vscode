@@ -1,5 +1,5 @@
 **
-!out/**
+!dist/extension.js
 !LICENSE.md
 !README.md
 !images/icon.png
