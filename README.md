@@ -5,7 +5,7 @@
 
 Right-click a folder, a file or a manifest and retrieve Salesforce metadata without leaving stale files behind.
 
-A normal retrieve writes what the org returns but keeps local files the org no longer has: renamed Experience Builder pages, removed LWC modules, deleted static resource files. This extension runs [`sf clean retrieve`](https://github.com/mcarvin8/sf-clean-retrieve), which retrieves and then removes those leftovers, and shows you what it will remove before it does.
+A normal retrieve writes what the org returns but keeps local files the org no longer has: renamed Experience Builder pages, removed LWC modules, deleted static resource files. This extension runs [sf-clean-retrieve](https://github.com/mcarvin8/sf-clean-retrieve) (the same code as `sf clean retrieve`), which retrieves and then removes those leftovers, and shows you what it will remove before it does.
 
 <!-- TABLE OF CONTENTS -->
 <details>
@@ -23,9 +23,12 @@ A normal retrieve writes what the org returns but keeps local files the org no l
 
 ## Requirements
 
-- [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) with the plugin: `sf plugins install sf-clean-retrieve`
-- A Salesforce DX project open in VS Code, with a default org (`sf config set target-org <alias>`) or the `sfCleanRetrieve.targetOrg` setting
+- VS Code 1.150 or later
+- A Salesforce DX project open in VS Code
+- An org you've logged in to with the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) (`sf org login web`), set as the project's default org (`sf config set target-org <alias>`) or in the `sfCleanRetrieve.targetOrg` setting
 - `git` on the path for the "also delete components missing from org" command
+
+The [sf-clean-retrieve](https://github.com/mcarvin8/sf-clean-retrieve) plugin is built into the extension: you don't need to install it in the CLI.
 
 ## Install
 

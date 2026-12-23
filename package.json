@@ -1,7 +1,7 @@
 {
   "name": "sf-clean-retrieve-vscode",
   "displayName": "SF Clean Retrieve",
-  "description": "Right-click a folder, file or manifest to retrieve Salesforce metadata without leaving stale files behind. Runs the sf-clean-retrieve CLI plugin with a dry-run preview first.",
+  "description": "Right-click a folder, file or manifest to retrieve Salesforce metadata without leaving stale files behind. Built on sf-clean-retrieve, with a dry-run preview first; no CLI plugin to install.",
   "version": "0.2.2",
   "publisher": "mcarvin8",
   "license": "MIT",
@@ -32,9 +32,9 @@
     "theme": "dark"
   },
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.150.0"
   },
-  "main": "./out/extension.js",
+  "main": "./dist/extension.js",
   "activationEvents": [
     "workspaceContains:sfdx-project.json"
   ],
@@ -115,8 +115,8 @@
     }
   },
   "scripts": {
-    "build": "tsc -p .",
-    "watch": "tsc -p . --watch",
+    "build": "tsc -p . --noEmit && node esbuild.mjs",
+    "watch": "tsc -p . --noEmit --watch",
     "lint": "biome check .",
     "format": "biome format --write src test",
     "test": "vitest run --coverage",
@@ -129,13 +129,18 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@types/node": "26.6.11",
-    "@types/vscode": "1.100.0",
+    "@types/vscode": "1.150.0",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "@salesforce/core": "9.6.6",
+    "sf-clean-retrieve": "0.2.0"
+  }
 }

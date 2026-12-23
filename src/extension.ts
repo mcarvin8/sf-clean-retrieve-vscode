@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { retrieveArgs } from './core/args.js';
-import { describe } from './core/result.js';
-import { runSf } from './core/sf.js';
+import { retrieveOptions } from './core/args.js';
+import { describe, errorMessage, NO_ORG } from './core/result.js';
+import { connect, cleanRetrieve as runCleanRetrieve, targetOrg } from './org.js';
 
 const CONFIRM = 'Retrieve and Clean';
 
@@ -49,50 +49,59 @@ async function cleanRetrieve(uri: vscode.Uri | undefined, uris: vscode.Uri[] | u
     return;
   }
   const settings = vscode.workspace.getConfiguration('sfCleanRetrieve');
-  const options = {
-    deleteMissing,
-    targetOrg: settings.get<string>('targetOrg'),
-    wait: settings.get<number>('wait'),
-  };
+  const wait = settings.get<number>('wait');
   const paths = selected.map((u) => u.fsPath);
-  const cwd = folder.uri.fsPath;
+  const projectDir = folder.uri.fsPath;
 
   output.appendLine(`\n${new Date().toLocaleTimeString()} Clean retrieve: ${paths.join(', ')}`);
 
-  // 1. Dry run: what the org no longer has.
-  const plan = await progress('SF Clean Retrieve: checking what the org no longer has…', () =>
-    runSf(retrieveArgs(paths, { ...options, dryRun: true }), cwd),
-  );
-  if (!plan.ok) return fail(plan.message);
-  const preview = describe(plan.result);
-  for (const line of preview.lines) output.appendLine(line);
+  try {
+    const org = await targetOrg(projectDir, settings.get<string>('targetOrg'));
+    if (!org) return fail(NO_ORG);
+    const connection = await progress(`SF Clean Retrieve: connecting to ${org}…`, () => connect(org));
+    const run = (dryRun: boolean, title: string) =>
+      progress(title, (report) =>
+        runCleanRetrieve({
+          connection,
+          projectDir,
+          ...retrieveOptions(paths, { deleteMissing, dryRun, wait }),
+          onEvent: (e) => {
+            if (e.type === 'retrieveStart') report.report({ message: e.message });
+          },
+        }),
+      );
 
-  // 2. Confirm before deleting anything. With nothing stale, it's an ordinary retrieve.
-  if (preview.changes > 0) {
-    output.show(true);
-    const go = await confirm(
-      `Retrieve, then remove ${preview.changes} stale item(s) the org no longer has?`,
-      'The list is in the "SF Clean Retrieve" output panel. Deleted files show up in git.',
-    );
-    if (!go) {
-      output.appendLine('Cancelled: nothing was changed.');
-      return;
+    // 1. Dry run: what the org no longer has.
+    const plan = await run(true, 'SF Clean Retrieve: checking what the org no longer has…');
+    const preview = describe(plan);
+    for (const line of preview.lines) output.appendLine(line);
+
+    // 2. Confirm before deleting anything. With nothing stale, it's an ordinary retrieve.
+    if (preview.changes > 0) {
+      output.show(true);
+      const go = await confirm(
+        `Retrieve, then remove ${preview.changes} stale item(s) the org no longer has?`,
+        'The list is in the "SF Clean Retrieve" output panel. Deleted files show up in git.',
+      );
+      if (!go) {
+        output.appendLine('Cancelled: nothing was changed.');
+        return;
+      }
     }
-  }
 
-  // 3. The real run.
-  const run = await progress('SF Clean Retrieve: retrieving…', () =>
-    runSf(retrieveArgs(paths, { ...options, dryRun: false }), cwd),
-  );
-  if (!run.ok) return fail(run.message);
-  const done = describe(run.result);
-  for (const line of done.lines) output.appendLine(line);
-  const summary = `Retrieved ${run.result.retrieved} component(s); cleaned ${done.changes} stale item(s).`;
-  output.appendLine(summary);
-  vscode.window.showInformationMessage(`SF Clean Retrieve: ${summary}`);
+    // 3. The real run.
+    const result = await run(false, 'SF Clean Retrieve: retrieving…');
+    const done = describe(result);
+    for (const line of done.lines) output.appendLine(line);
+    const summary = `Retrieved ${result.retrieved} component(s); cleaned ${done.changes} stale item(s).`;
+    output.appendLine(summary);
+    vscode.window.showInformationMessage(`SF Clean Retrieve: ${summary}`);
+  } catch (error) {
+    fail(errorMessage(error));
+  }
 }
 
-function progress<T>(title: string, work: () => Promise<T>): Thenable<T> {
+function progress<T>(title: string, work: (report: vscode.Progress<{ message?: string }>) => Promise<T>): Thenable<T> {
   return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, work);
 }
 
