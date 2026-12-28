@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { retrieveOptions } from './core/args.js';
-import { describe, errorMessage, NO_ORG } from './core/result.js';
+import { describe, errorDetails, errorMessage, NO_ORG } from './core/result.js';
 import { connect, cleanRetrieve as runCleanRetrieve, targetOrg } from './org.js';
 
 const CONFIRM = 'Retrieve and Clean';
@@ -97,7 +97,7 @@ async function cleanRetrieve(uri: vscode.Uri | undefined, uris: vscode.Uri[] | u
     output.appendLine(summary);
     vscode.window.showInformationMessage(`SF Clean Retrieve: ${summary}`);
   } catch (error) {
-    fail(errorMessage(error));
+    fail(errorMessage(error), errorDetails(error));
   }
 }
 
@@ -105,8 +105,9 @@ function progress<T>(title: string, work: (report: vscode.Progress<{ message?: s
   return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, work);
 }
 
-function fail(message: string): void {
+function fail(message: string, details?: string): void {
   output.appendLine(`Failed: ${message}`);
+  if (details) output.appendLine(details);
   vscode.window.showErrorMessage(`SF Clean Retrieve: ${message}`, 'Show Output').then((choice) => {
     if (choice) output.show();
   });
