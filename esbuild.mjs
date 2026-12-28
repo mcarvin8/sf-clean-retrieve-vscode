@@ -14,7 +14,8 @@ await build({
   format: 'cjs',
   target: 'node22',
   external: ['vscode'],
-  minify: true,
+  // Not minified, so a stack trace in the output panel names real functions at readable lines (~0.4 MB more).
+  minify: false,
   keepNames: true,
   sourcemap: true,
   logLevel: 'warning',

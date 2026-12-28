@@ -11,6 +11,11 @@ export function errorMessage(error: unknown): string {
   return message.trim() || 'Clean retrieve failed.';
 }
 
+/** Where a failure came from, for the output panel: the stack trace when there is one. */
+export function errorDetails(error: unknown): string | undefined {
+  return error instanceof Error && error.stack ? error.stack : undefined;
+}
+
 /** What a run did or would do, as lines for the output panel. `changes` counts what the user confirms. */
 export function describe(result: CleanRetrieveResult): { changes: number; lines: string[] } {
   const verb = result.dryRun ? 'Would' : 'Did';

@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { chooseOrg, isManifest, retrieveOptions } from '../src/core/args.js';
-import { type CleanRetrieveResult, describe as describeResult, errorMessage } from '../src/core/result.js';
+import {
+  type CleanRetrieveResult,
+  describe as describeResult,
+  errorDetails,
+  errorMessage,
+} from '../src/core/result.js';
 
 const result = (overrides: Partial<CleanRetrieveResult> = {}): CleanRetrieveResult => ({
   status: 'Succeeded',
@@ -80,6 +85,13 @@ describe('errors', () => {
     );
     expect(errorMessage('Retrieve Failed; nothing was removed.')).toBe('Retrieve Failed; nothing was removed.');
     expect(errorMessage(new Error(' '))).toBe('Clean retrieve failed.');
+  });
+
+  it('keeps the stack trace for the output panel', () => {
+    const error = new TypeError("Cannot read properties of undefined (reading 'bind')");
+    expect(errorDetails(error)).toContain('TypeError: Cannot read properties of undefined');
+    expect(errorDetails(Object.assign(new Error('x'), { stack: '' }))).toBeUndefined();
+    expect(errorDetails('not an error')).toBeUndefined();
   });
 });
 
