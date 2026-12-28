@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/mcarvin8/sf-clean-retrieve-vscode/compare/v0.3.0...v0.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* show the stack trace in the output panel when a retrieve fails ([#14](https://github.com/mcarvin8/sf-clean-retrieve-vscode/issues/14)) ([26679da](https://github.com/mcarvin8/sf-clean-retrieve-vscode/commit/26679da51e439b8c0c9b34524df5610e285902e2))
+
 ## [0.3.0](https://github.com/mcarvin8/sf-clean-retrieve-vscode/compare/v0.2.2...v0.3.0) (2026-12-23)
 
 
