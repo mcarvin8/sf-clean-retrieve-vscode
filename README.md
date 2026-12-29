@@ -1,5 +1,6 @@
 # SF Clean Retrieve for VS Code
 
+[![VS Code Extension](https://img.shields.io/github/v/release/mcarvin8/sf-clean-retrieve-vscode?label=VS%20Code%20Extension)](https://marketplace.visualstudio.com/items?itemName=mcarvin8.sf-clean-retrieve-vscode)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://raw.githubusercontent.com/mcarvin8/sf-clean-retrieve-vscode/refs/heads/main/LICENSE.md)
 [![codecov](https://codecov.io/gh/mcarvin8/sf-clean-retrieve-vscode/graph/badge.svg)](https://codecov.io/gh/mcarvin8/sf-clean-retrieve-vscode)
 
